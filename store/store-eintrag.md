@@ -1,4 +1,4 @@
-# Store-Eintrag – Feedback Lens 1.15.0
+# Store-Eintrag – Feedback Lens 1.15.1
 
 Alle Texte zum Kopieren in das Chrome Web Store Developer Dashboard (und Microsoft Partner Center für Edge). Felder in der Reihenfolge des Dashboards.
 
@@ -6,7 +6,7 @@ Alle Texte zum Kopieren in das Chrome Web Store Developer Dashboard (und Microso
 
 ## 1. Paket
 
-Datei: `feedback-lens-1.15.0-chrome-web-store.zip` (Ordner `dist/`) – `manifest.json` liegt auf oberster Ebene.
+Datei: `feedback-lens-1.15.1-chrome-web-store.zip` (Ordner `dist/`) – `manifest.json` liegt auf oberster Ebene.
 
 ---
 

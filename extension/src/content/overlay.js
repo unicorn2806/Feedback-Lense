@@ -402,7 +402,15 @@ details.tech summary span { font-weight: 400; color: #64748b; }
   // Full-viewport but click-through: only our controls take pointer events. The
   // transform makes the host the containing block of our fixed elements, so they
   // stay put even when the host has to live inside a page's modal dialog.
-  Object.assign(host.style, { all: 'initial', position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh', zIndex: '2147483647', display: 'block', pointerEvents: 'none', transform: 'translate(0px, 0px)' });
+  // Important: page styles for [popover] or a dialog's children must not reach it.
+  const HOST_STYLE = { all: 'initial', position: 'fixed', top: '0', left: '0', right: 'auto', bottom: 'auto', width: '100vw', height: '100vh', 'max-width': 'none', 'max-height': 'none', margin: '0', padding: '0', border: '0', background: 'transparent', overflow: 'visible', 'z-index': '2147483647', display: 'block', 'pointer-events': 'none', transform: 'translate(0px, 0px)' };
+  for (const [name, value] of Object.entries(HOST_STYLE)) host.style.setProperty(name, value, 'important');
+  // In the browser's top layer (as a popover) our UI is above everything the page
+  // shows, its modal dialogs included, and no container clips or shifts it – a
+  // dialog centred with a transform and overflow: hidden would otherwise cut away
+  // the toolbar and the annotation dialog.
+  const TOP_LAYER = typeof host.showPopover === 'function';
+  if (TOP_LAYER) host.setAttribute('popover', 'manual');
   const shadow = host.attachShadow({ mode: 'closed' });
   try {
     const sheet = new CSSStyleSheet();
@@ -3124,7 +3132,7 @@ details.tech summary span { font-weight: 400; color: #64748b; }
   const routePoll = setInterval(() => {
     if (!extensionAlive()) return destroy(); // extension disabled, removed or reloaded
     if (location.href !== state.lastUrl) onRoute();
-    if (ready && (!host.isConnected || host.parentNode !== hostContainer())) placeHost();
+    if (ready && (!host.isConnected || host.parentNode !== hostContainer() || (TOP_LAYER && !host.matches(':popover-open')))) placeHost();
     if (pins.length) positionPins();
   }, 1000);
   timers.add(routePoll);
@@ -3229,14 +3237,31 @@ details.tech summary span { font-weight: 400; color: #64748b; }
     return modal || document.documentElement;
   }
 
-  function placeHost() {
+  /**
+   * Puts the host where the page lets us work (see hostContainer) and on top of
+   * the top layer. raise: something else entered the top layer after us (a
+   * dialog, fullscreen, a popover of the page) – show ours again, above it.
+   */
+  function placeHost({ raise = false } = {}) {
     if (destroyed) return;
     const target = hostContainer();
-    if (host.parentNode !== target) target.append(host);
-    // Inside a transformed container "fixed" is relative to it: shift back to the viewport origin.
-    host.style.transform = 'translate(0px, 0px)';
+    const moved = host.parentNode !== target;
+    const focused = shadow.activeElement; // moving or re-showing the host takes the focus away
+    if (moved) target.append(host);
+    if (TOP_LAYER) {
+      try {
+        const open = host.matches(':popover-open');
+        if (open && raise && !moved) host.hidePopover();
+        if (!host.matches(':popover-open')) host.showPopover();
+      } catch {
+        /* not connected yet, or the page blocks it: the host still renders as a fixed element */
+      }
+    }
+    if ((moved || raise) && focused?.isConnected && shadow.activeElement !== focused) focused.focus({ preventScroll: true });
+    // Without the top layer, inside a transformed container "fixed" is relative to it: shift back to the viewport origin.
+    host.style.setProperty('transform', 'translate(0px, 0px)', 'important');
     const r = host.getBoundingClientRect();
-    if (Math.abs(r.left) > 0.5 || Math.abs(r.top) > 0.5) host.style.transform = `translate(${-r.left}px, ${-r.top}px)`;
+    if (Math.abs(r.left) > 0.5 || Math.abs(r.top) > 0.5) host.style.setProperty('transform', `translate(${-r.left}px, ${-r.top}px)`, 'important');
   }
 
   function destroy() {
@@ -3294,7 +3319,11 @@ details.tech summary span { font-weight: 400; color: #64748b; }
   const dialogObserver = new MutationObserver(() => {
     if (!destroyed && host.parentNode !== hostContainer()) placeHost();
   });
-  listen(document, 'fullscreenchange', () => placeHost());
+  listen(document, 'fullscreenchange', () => placeHost({ raise: true }));
+  // a popover of the page opened after ours would cover it (menus, tooltips)
+  listen(document, 'toggle', (e) => {
+    if (ready && e.target !== host && e.newState === 'open') placeHost({ raise: true });
+  }, { capture: true });
 
   const api = { destroy };
   globalThis.__feedbackLensOverlay = api;

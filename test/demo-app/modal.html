@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Bestellportal – Adresse ändern</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 0; color: #0f172a; background: #f8fafc; }
+    header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    main { max-width: 760px; margin: 32px auto; padding: 24px; background: #fff; border-radius: 12px; }
+    .later { margin-top: 1400px; }
+    /* as many UI libraries do it: centred with a transform, content clipped */
+    dialog.app-modal { position: fixed; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); width: 420px; max-height: 70vh; overflow: hidden; border: 0; border-radius: 14px; padding: 0; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+    dialog.app-modal::backdrop { background: rgba(15, 23, 42, .45); }
+    dialog .head { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    dialog .body { padding: 16px 20px; display: grid; gap: 10px; }
+    dialog .foot { padding: 12px 20px; display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+    #tip { position: fixed; inset: auto auto 20px 20px; margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: #0f172a; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>Bestellportal</header>
+  <main>
+    <h1>Lieferadresse</h1>
+    <p id="current">Musterstraße 1, 12345 Musterstadt</p>
+    <button id="open" type="button">Adresse ändern</button>
+    <p class="later">Weiter unten</p>
+  </main>
+  <dialog class="app-modal" id="modal">
+    <div class="head">Adresse ändern</div>
+    <div class="body">
+      <label>Straße <input id="street" value="Musterstraße 1"></label>
+      <label>PLZ <input id="zip" value="12345"></label>
+      <p class="hint" id="hint">Die PLZ wird beim Speichern geprüft.</p>
+    </div>
+    <div class="foot"><button type="button" id="cancel">Abbrechen</button><button type="button" id="save">Speichern</button></div>
+  </dialog>
+  <div id="tip" popover="manual">Gespeichert</div>
+  <script>
+    const modal = document.getElementById('modal');
+    document.getElementById('open').addEventListener('click', () => modal.showModal());
+    document.getElementById('cancel').addEventListener('click', () => modal.close());
+    document.getElementById('save').addEventListener('click', () => modal.close());
+  </script>
+</body>
+</html>

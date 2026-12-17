@@ -33,7 +33,7 @@ durchklicken & anmerken    ──▶    Repository legen (feedback/)  ──▶ 
 
 > Voraussetzung: ein Chromium-Browser ab Version 116 (Chrome, Edge, Brave, Opera, Vivaldi, Arc).
 
-1. Die Datei `feedback-lens-1.15.0.zip` entpacken.
+1. Die Datei `feedback-lens-1.15.1.zip` entpacken.
 2. Im Browser `chrome://extensions` öffnen (Edge: `edge://extensions`).
 3. Oben rechts den **Entwicklermodus** einschalten.
 4. **„Entpackte Erweiterung laden“** klicken und den entpackten Ordner `extension` auswählen (der Ordner, in dem `manifest.json` liegt).
@@ -301,6 +301,7 @@ Weitere Formate im Dashboard unter **„Weitere Formate“**: alle Anmerkungen a
 - Nur Chromium-Browser (kein Firefox/Safari).
 - Screenshots zeigen den **sichtbaren Bereich** (keine ganzseitigen Screenshots).
 - Inhalte in iframes **fremder Domains** und in *geschlossenen* Shadow Roots lassen sich nur als Ganzes markieren.
+- **Modale Dialoge der Anwendung** (`<dialog>`): Solange einer offen ist, sperrt der Browser alles dahinter. Elemente im Hintergrund lassen sich dann nicht einzeln markieren – Bereich oder Seiten-Notiz gehen aber, und alles im Dialog selbst lässt sich ganz normal markieren. Leiste und Anmerkungsdialog bleiben auch über einem Modal sichtbar.
 - Komponentennamen und Quelldateien gibt es nur bei Entwicklungs-Builds (Quelldateien bei React bis Version 18, Vue, Svelte); bei Produktions-Builds bleiben Test-Attribute, Texte, Meldungen, Routen und API-Pfade als Suchbegriffe.
 - Screenshots sind Standbilder vom Moment der Aufnahme; den zeitlichen Ablauf liefert der Abschnitt „Was nach der Interaktion passierte“ (oder weitere Screenshots).
 - Im Nachtest gibt es keine weiteren Screenshots; als „vorher“ dient dort das erste Bild der früheren Anmerkung.
@@ -365,6 +366,7 @@ node test/marks.mjs        # großer Editor, Klicks als Nummern, Nummern von Han
 node test/shapes.mjs       # Formen und Farben, Umschalt, Auswählen/Verschieben/Umfärben/Entfernen, Rückgängig
 node test/drafts.mjs       # „Kurz zur Seite“: Entwurf über Neuladen, Seitenwechsel, mehrere Entwürfe, zweiter Tab
 node test/attachments.mjs  # Notiz ohne Screenshot (＋), Bilder und Dateien vom Rechner: Dialog, Entwurf, Strg+V, Dashboard, Paket, Bericht, JSON, Sicherung, Löschen
+node test/modal.mjs        # modaler Dialog der Seite (zentriert per transform, overflow: hidden): Leiste, Markieren, Bereich, Anmerkungsdialog, Popover der Seite, Schließen, Entfernen
 node test/closed.mjs       # Bedienung mit geschlossenem Shadow-DOM wie ausgeliefert (Entwurf aus der Liste fortsetzen)
 node test/quick.mjs        # Schnell-Anmerkung ohne Testlauf: Menü, Markieren, Kopieren als ein Bild, Nur Text/Screenshot, Formate, Esc, Freigabe nur für den Tab, „Speichern & kopieren“
 node test/extras.mjs       # mehrere Screenshots: über Seiten hinweg, Reihenfolge, Nachtrag, Einfügen im Dashboard, Export, Sicherung
