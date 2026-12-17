@@ -369,6 +369,17 @@ else {
   try {
     if (run.err) throw run.err;
     check(run.extensionId === id, 'Richtlinie: Erweiterungs-ID wie berechnet', `${run.extensionId} vs ${id}`);
+    // Some Chromium builds read no policy directories at all (e.g. started through a wrapper):
+    // then the browser cannot enforce anything here, and the checks below would say nothing.
+    const policyPage = await run.context.newPage();
+    await policyPage.goto('chrome://policy');
+    await policyPage.waitForTimeout(1000);
+    const loaded = (await policyPage.evaluate(() => document.body.innerText)).includes('ExtensionSettings');
+    await policyPage.close();
+    if (!loaded) {
+      console.log('– Richtlinien-Test übersprungen (dieser Browser lädt keine Richtlinien aus den Verzeichnissen, chrome://policy ist leer)');
+      throw Object.assign(new Error('policy not loaded'), { skip: true });
+    }
     const blocked = await run.context.newPage();
     await blocked.goto(APP);
     const allowed = await run.context.newPage();
@@ -416,8 +427,10 @@ else {
     const left = await run.sw.evaluate(async () => (await chrome.storage.local.get('fl:sessions'))['fl:sessions'] || []);
     check(!left.some((s) => s.retestOf) && !(await run.sw.evaluate(async () => (await chrome.storage.local.get('fl:active'))['fl:active'])), 'Kein halber Nachtest zurückgeblieben', JSON.stringify(left.map((s) => s.name)));
   } catch (err) {
-    failures.push(`Richtlinien-Test: ${err?.stack || err}`);
-    console.error(err);
+    if (!err?.skip) {
+      failures.push(`Richtlinien-Test: ${err?.stack || err}`);
+      console.error(err);
+    }
   } finally {
     await run.cleanup?.();
     for (const file of policyFiles) rmSync(file, { force: true });
